@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="style.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee+Tint&family=DynaPuff:wght@400..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bungee+Tint&family=DynaPuff:wght@400..700&family=Nabla&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee+Tint&family=DynaPuff:wght@400..700&family=Nabla&family=Sixtyfour+Convergence&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bungee+Tint&family=DynaPuff:wght@400..700&family=Nabla&family=SUSE+Mono:ital,wght@0,100..800;1,100..800&family=Sixtyfour+Convergence&display=swap" rel="stylesheet">
+    <link rel="shortcut icon" href="" type="image/x-icon">
+    <title>Quizz</title>
+</head>
+<body>
+      <h1 id="title" class="bungee-tint-regular">Are you ready for the <span class="nabla">  Quiz ?</span></h1>
+      <button id="start"><span class="sixtyfour-convergence">Start</span></button>
+      <div id="quiz">
+        <h1 id="question">g?</h1>
+        <label> <input type="radio" name="q"><span id="q1" class="suse-mono">r</span></label> 
+        <label><input type="radio" name="q" ><span id="q2" class="suse-mono">t</span></label> 
+        <label><input type="radio" name="q" ><span id="q3" class="suse-mono">s</span></label> 
+        <br>
+        <button id="submit">Valider</button>
+      </div>
+      <div id="time" style="display:none;">
+        <p class="nabla">Temps restant:<span id="timer">10</span>s</p>
+      </div>
+      <div id="result">
+          <p class="nabla"><span id="score">10</span>/10</p>
+          <button id="restart">Restart</button>
+      </div>
+      <script>
+          const scoreEl = document.getElementById("score")
+          let score=0;
+          const btn = document.getElementById("start");
+          const btn2 = document.getElementById("submit");
+          const time= document.getElementById("time");
+          const title = document.getElementById("title");
+          const quiz = document.getElementById("quiz");
+          let question = document.getElementById("question");
+          let q1 = document.getElementById("q1");
+          let q2 = document.getElementById("q2");
+          let q3 = document.getElementById("q3");
+          const Q = ['Definir HTML','Que signifie CSS ?','À quoi sert JavaScript dans une page web ?','Quel est le rôle principal d’un serveur web ?','Quelle balise HTML est utilisée pour insérer une image ?','Que signifie le terme "responsive design" ?','Quelle extension de fichier correspond généralement à une feuille de style ?','Quel protocole est utilisé pour sécuriser la communication entre un navigateur et un serveur ?','Quelle commande Git est utilisée pour cloner un dépôt ?',' Dans une base de données relationnelle, quelle commande SQL est utilisée pour extraire des données ?'];
+          const vrai = ['Un langage de balisage utilisé pour structurer les pages web',
+'Cascading Style Sheets',
+'Rendre la page interactive et dynamique',
+'Répondre aux requêtes des navigateurs et fournir des pages web',
+'<img>',
+'Adapter l’affichage d’un site selon la taille de l’écran',
+'.css',
+'HTTPS',
+'git clone',
+'SELECT'];
+         const fausse=['Un langage de programmation pour créer des jeux vidéo',
+'Computer Styled Syntax',
+'Gérer uniquement la mise en page',
+'Modifier automatiquement le code CSS',
+'<image>',
+'Créer des sites web plus rapides',
+'.html',
+'FTP',
+'git copy',
+'GET'];
+        const fausse1=['Un serveur pour héberger des sites web',
+'Central Style System',
+'Remplacer totalement le HTML',
+'Exécuter uniquement des scripts Python',
+'<pic>',
+'Protéger un site contre les attaques',
+'.js',
+'HTTP simple',
+'git download',
+'PICK'];
+       const result = document.getElementById("result")
+        function randomIndex(){
+          return Math.floor(Math.random()*Q.length);
+        }
+        let current = 0;
+        let countdown;
+        let i;
+        let usedQuestions = [];
+        function loadQuestion (){
+          if(current >= 10) {
+            quiz.style.display="none";
+            time.style.display="none";
+            result.style.display="block";
+            scoreEl.textContent= score;
+            title.textContent= 'Votre score';
+            return;
+          }
+          i = randomIndex();
+          while(usedQuestions.includes(i)){
+            i = randomIndex();
+          };
+          usedQuestions.push(i);
+          question.textContent= Q[i];
+          const answers = [vrai[i],fausse[i],fausse1[i]].sort(()=> Math.random()-0.5);
+          q1.textContent= answers[0];
+          q2.textContent=answers[1];
+          q3.textContent=answers[2];
+          document.querySelectorAll('input[name="q"]').forEach(r => r.checked = false);
+          clearInterval(countdown);
+          let timeleft=10;
+          let timer= document.getElementById("timer");
+          timer.textContent=timeleft;
+          countdown=setInterval(()=>{
+            timeleft--;
+            timer.textContent= timeleft;
+            if(timeleft <= 0){
+              clearInterval(countdown);
+              current++;
+              loadQuestion();
+            }
+          },1000);
+        }
+          btn.addEventListener("click",()=>
+          {
+          title.textContent='Quiz en cours';
+          quiz.style.display='block';
+          btn.style.display='none';
+          time.style.display='flex';
+          loadQuestion();
+          });
+          btn2.addEventListener("click",()=>
+          { 
+             const choix =document.querySelectorAll('input[name="q"]:checked');;
+             const textchois = choix[0].nextElementSibling.textContent;
+             if (textchois === vrai[i]){
+              score++;
+             }
+             current++;
+             loadQuestion();
+          });
+          function restartquiz (){
+            usedQuestions = [];
+            score=0;
+            current=0;
+            result.style.display='none';
+            quiz.style.display='block';
+            time.style.display='flex';
+            loadQuestion();
+          }
+         document.getElementById("restart").addEventListener("click",restartquiz);
+      </script>
+</body>
+</html>
